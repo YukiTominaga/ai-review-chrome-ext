@@ -14,7 +14,7 @@ class ReviewButton {
   private button: HTMLDivElement | null = null;
   private state: ButtonState = {
     isLoading: false,
-    isVisible: false
+    isVisible: false,
   };
 
   constructor() {
@@ -38,10 +38,10 @@ class ReviewButton {
   private observePageChanges(): void {
     const observer = new MutationObserver(() => {
       // ドキュメントエディタが読み込まれたかチェック
-      const editorElement = 
+      const editorElement =
         document.querySelector('.kix-appview-editor') || // Google Docs
         document.querySelector('.punch-viewer-container'); // Google Slides
-      
+
       if (editorElement && !this.button) {
         this.addReviewButton();
       }
@@ -49,7 +49,7 @@ class ReviewButton {
 
     observer.observe(document.body, {
       childList: true,
-      subtree: true
+      subtree: true,
     });
   }
 
@@ -84,34 +84,29 @@ class ReviewButton {
 
     try {
       const documentId = this.extractDocumentId(window.location.href);
-      
+
       if (!documentId) {
         NotificationManager.show('ドキュメントIDを取得できませんでした', 'error');
         return;
       }
 
+      // ドキュメントタイプを判定
+      const isDoc = window.location.href.includes('docs.google.com/document');
+      const documentType = isDoc ? 'document' : 'presentation';
+
       // バックグラウンドスクリプトにレビュー実行を依頼
       const response = await this.sendMessage({
         action: 'reviewDocument',
-        payload: { documentId }
+        payload: { documentId, documentType },
       });
 
       if (response.success) {
-        NotificationManager.show(
-          response.data?.message || 'レビューが完了しました',
-          'success'
-        );
+        NotificationManager.show(response.data?.message || 'レビューが完了しました', 'success');
       } else {
-        NotificationManager.show(
-          `エラー: ${response.error}`,
-          'error'
-        );
+        NotificationManager.show(`エラー: ${response.error}`, 'error');
       }
     } catch (error: any) {
-      NotificationManager.show(
-        `エラー: ${error.message || '不明なエラーが発生しました'}`,
-        'error'
-      );
+      NotificationManager.show(`エラー: ${error.message || '不明なエラーが発生しました'}`, 'error');
     } finally {
       this.setLoading(false);
     }
@@ -185,16 +180,16 @@ class DocumentInfoExtractor {
     const title = document.title
       .replace(' - Google ドキュメント', '')
       .replace(' - Google スライド', '');
-    
+
     const url = window.location.href;
     const isDoc = url.includes('docs.google.com/document');
     const isSlide = url.includes('docs.google.com/presentation');
-    
+
     return {
       title,
       type: isDoc ? 'document' : isSlide ? 'presentation' : 'unknown',
       url,
-      documentId: this.extractId(url)
+      documentId: this.extractId(url),
     };
   }
 
@@ -218,7 +213,7 @@ class ContentHighlighter {
 
   static removeHighlight(className: string = 'ai-review-highlight'): void {
     const elements = document.querySelectorAll(`.${className}`);
-    elements.forEach(element => {
+    elements.forEach((element) => {
       const parent = element.parentNode;
       if (parent) {
         while (element.firstChild) {
@@ -239,7 +234,7 @@ chrome.runtime.onMessage.addListener(
           case 'getDocumentInfo':
             sendResponse({
               success: true,
-              data: DocumentInfoExtractor.getInfo()
+              data: DocumentInfoExtractor.getInfo(),
             });
             break;
 
@@ -251,13 +246,13 @@ chrome.runtime.onMessage.addListener(
           default:
             sendResponse({
               success: false,
-              error: `Unknown action: ${request.action}`
+              error: `Unknown action: ${request.action}`,
             });
         }
       } catch (error: any) {
         sendResponse({
           success: false,
-          error: error.message || 'Unknown error'
+          error: error.message || 'Unknown error',
         });
       }
     })();
@@ -270,4 +265,4 @@ chrome.runtime.onMessage.addListener(
 new ReviewButton();
 
 // エクスポート（テスト用）
-export { ReviewButton, NotificationManager, DocumentInfoExtractor, ContentHighlighter };
+export { ContentHighlighter, DocumentInfoExtractor, NotificationManager, ReviewButton };

@@ -1,5 +1,8 @@
 // Background Service Worker - 認証とメッセージ中継のみ
+import { CONFIG } from '../config/config';
 import { MessageRequest, MessageResponse } from '../types';
+
+console.log('Background script loaded');
 
 // OAuth認証を実行
 async function authenticate(): Promise<string> {
@@ -54,6 +57,87 @@ chrome.runtime.onMessage.addListener(
             sendResponse({ success: true, data: settings });
             break;
 
+          case 'reviewDocument':
+            // レビュー実行処理
+            const { documentId, documentType, reviewCriteria } = request.payload || {};
+            console.log('Review request:', { documentId, documentType, reviewCriteria });
+
+            if (!documentId) {
+              sendResponse({
+                success: false,
+                error: 'ドキュメントIDが指定されていません',
+              });
+              break;
+            }
+
+            try {
+              // 認証トークンを取得
+              const authData = await chrome.storage.sync.get(['authToken']);
+              console.log('Auth data retrieved:', { hasToken: !!authData.authToken });
+
+              if (!authData.authToken) {
+                console.log('No token found, authenticating...');
+                const newToken = await authenticate();
+                authData.authToken = newToken;
+              }
+
+              // Cloud Run URLを直接使用
+              const cloudRunUrl = CONFIG.API.CLOUD_RUN_URL;
+              const requestUrl = `${cloudRunUrl}/api/review/document`;
+              const requestBody = {
+                documentId,
+                documentType: documentType || 'document',
+                reviewCriteria: reviewCriteria || '', // レビュー基準を含める
+              };
+              console.log('API Request:', {
+                url: requestUrl,
+                body: requestBody,
+                hasToken: !!authData.authToken,
+              });
+
+              // Cloud Run APIを呼び出し
+              const response = await fetch(requestUrl, {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  Authorization: `Bearer ${authData.authToken}`,
+                },
+                body: JSON.stringify(requestBody),
+              });
+
+              console.log('API Response:', {
+                status: response.status,
+                statusText: response.statusText,
+                ok: response.ok,
+              });
+
+              if (!response.ok) {
+                const errorText = await response.text();
+                console.error('API Error Response:', errorText);
+                throw new Error(
+                  `APIエラー: ${response.status} ${response.statusText} - ${errorText}`
+                );
+              }
+
+              const result = await response.json();
+              console.log('API Result:', result);
+
+              sendResponse({
+                success: true,
+                data: {
+                  message: 'レビューが完了しました',
+                  result,
+                },
+              });
+            } catch (error: any) {
+              console.error('レビュー実行エラー:', error);
+              sendResponse({
+                success: false,
+                error: error.message || 'レビューの実行に失敗しました',
+              });
+            }
+            break;
+
           default:
             sendResponse({
               success: false,
@@ -76,13 +160,4 @@ chrome.runtime.onMessage.addListener(
 // 初期化
 chrome.runtime.onInstalled.addListener(() => {
   console.log('AI Document Reviewer拡張機能がインストールされました');
-
-  // デフォルト設定を保存
-  chrome.storage.sync.get(['cloudRunUrl'], (result) => {
-    if (!result.cloudRunUrl) {
-      chrome.storage.sync.set({
-        cloudRunUrl: 'https://ai-review-server-xxxxx-an.a.run.app', // デプロイ後に更新
-      });
-    }
-  });
 });

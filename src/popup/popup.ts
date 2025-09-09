@@ -140,9 +140,16 @@ class PopupUI {
         throw new Error('ドキュメントIDを取得できませんでした');
       }
 
+      // 保存されたレビュー基準を取得
+      const settings = await chrome.storage.sync.get(['reviewCriteria']);
+      const reviewCriteria = settings.reviewCriteria || '';
+
       const response = await this.sendMessage({
         action: 'reviewDocument',
-        payload: { documentId }
+        payload: { 
+          documentId,
+          reviewCriteria  // レビュー基準を含める
+        }
       });
 
       if (response.success) {
