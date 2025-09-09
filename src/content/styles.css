@@ -1,0 +1,192 @@
+/* Content Script用のスタイル */
+
+/* フローティングレビューボタン */
+#ai-review-floating-button {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  width: 56px;
+  height: 56px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 50%;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  transition: all 0.3s ease;
+}
+
+#ai-review-floating-button:hover {
+  transform: scale(1.1);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+}
+
+#ai-review-floating-button:active {
+  transform: scale(0.95);
+}
+
+#ai-review-floating-button.loading {
+  animation: pulse 1.5s infinite;
+  pointer-events: none;
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+  }
+  50% {
+    box-shadow: 0 4px 20px rgba(102, 126, 234, 0.8);
+  }
+  100% {
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+  }
+}
+
+#ai-review-floating-button svg {
+  width: 28px;
+  height: 28px;
+}
+
+/* ツールチップ */
+#ai-review-floating-button .tooltip {
+  position: absolute;
+  bottom: 70px;
+  right: 0;
+  background: #333;
+  color: white;
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-size: 12px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+#ai-review-floating-button:hover .tooltip {
+  opacity: 1;
+}
+
+#ai-review-floating-button .tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  right: 20px;
+  border: 5px solid transparent;
+  border-top-color: #333;
+}
+
+/* 通知 */
+.ai-review-notification {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  padding: 16px 20px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  font-size: 14px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  z-index: 10000;
+  animation: slideIn 0.3s ease;
+  max-width: 320px;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(400px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.ai-review-notification.fade-out {
+  animation: slideOut 0.3s ease;
+}
+
+@keyframes slideOut {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(400px);
+    opacity: 0;
+  }
+}
+
+.ai-review-notification.success {
+  border-left: 4px solid #28a745;
+  background: #f8fff9;
+}
+
+.ai-review-notification.error {
+  border-left: 4px solid #dc3545;
+  background: #fff8f8;
+}
+
+.ai-review-notification.info {
+  border-left: 4px solid #667eea;
+  background: #f8f9ff;
+}
+
+/* ハイライト（将来の機能用） */
+.ai-review-highlight {
+  background-color: rgba(255, 235, 59, 0.3);
+  border-bottom: 2px solid #ffc107;
+  position: relative;
+  cursor: pointer;
+}
+
+.ai-review-highlight:hover::after {
+  content: attr(data-comment);
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  background: #333;
+  color: white;
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-size: 12px;
+  white-space: nowrap;
+  z-index: 1000;
+}
+
+/* コメントマーカー（将来の機能用） */
+.ai-review-comment-marker {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  background: #667eea;
+  color: white;
+  border-radius: 50%;
+  text-align: center;
+  line-height: 20px;
+  font-size: 11px;
+  margin-left: 4px;
+  cursor: pointer;
+  vertical-align: super;
+  font-weight: bold;
+}
+
+/* ローディングインジケーター */
+.ai-review-loading {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #f3f3f3;
+  border-top: 2px solid #667eea;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-left: 8px;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}

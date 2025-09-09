@@ -1,0 +1,26 @@
+{
+  "name": "ai-review-server",
+  "version": "1.0.0",
+  "description": "AI Review Extension Backend Server",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "deploy": "gcloud run deploy ai-review-server --source . --region=asia-northeast1 --project=pr-review-assistant"
+  },
+  "dependencies": {
+    "@google-cloud/vertexai": "^1",
+    "@hono/node-server": "^1",
+    "hono": "^4",
+    "googleapis": "^159"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "tsx": "^4",
+    "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "AI Document Reviewer",
+  "version": "1.0.0",
+  "description": "Google DocsとSlidesの内容をAIでレビューし、コメントを追加する拡張機能",
+
+  "permissions": ["storage", "identity", "tabs"],
+
+  "host_permissions": ["https://docs.google.com/*", "https://drive.google.com/*"],
+
+  "oauth2": {
+    "client_id": "705261275740-23t3lk5qufhtuf67doqnrv70ffsej1rs.apps.googleusercontent.com",
+    "scopes": [
+      "https://www.googleapis.com/auth/documents",
+      "https://www.googleapis.com/auth/presentations",
+      "https://www.googleapis.com/auth/drive.readonly"
+    ]
+  },
+
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+
+  "content_scripts": [
+    {
+      "matches": ["https://docs.google.com/document/*", "https://docs.google.com/presentation/*"],
+      "js": ["content.js"],
+      "css": ["styles.css"]
+    }
+  ],
+
+  "action": {
+    "default_popup": "popup.html"
+  }
+}
